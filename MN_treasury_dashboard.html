@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andile Solutions — Treasury Digital Transformation Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#f8f9fa;color:#1a1a1a;padding:24px;min-height:100vh}
+h2.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.db{max-width:1100px;margin:0 auto}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;padding-bottom:16px;border-bottom:1px solid #e2e8f0}
+.topbar-left h1{font-size:20px;font-weight:600;color:#1e3a5f;margin-bottom:4px}
+.topbar-left p{font-size:12px;color:#64748b}
+.badge{font-size:11px;font-weight:600;padding:4px 12px;border-radius:99px;background:#d1fae5;color:#065f46;white-space:nowrap}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:700px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.mc{background:#fff;border-radius:10px;padding:14px 16px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.mc-label{font-size:11px;color:#64748b;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.mc-val{font-size:26px;font-weight:700;color:#1e3a5f}
+.mc-sub{font-size:11px;color:#94a3b8;margin-top:2px}
+.panel{background:#fff;border-radius:12px;padding:18px 20px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:700px){.panels{grid-template-columns:1fr}}
+.ph{font-size:14px;font-weight:600;color:#1e3a5f;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.ph svg{width:16px;height:16px;color:#64748b;flex-shrink:0}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{font-size:12px;padding:5px 12px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;color:#64748b;cursor:pointer;transition:all .15s;font-family:inherit}
+.tab:hover{background:#f1f5f9}
+.tab.active{background:#1e3a5f;color:#fff;border-color:#1e3a5f}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.bar-label{font-size:12px;color:#475569;width:200px;flex-shrink:0;text-align:right}
+.bar-track{flex:1;height:8px;background:#f1f5f9;border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .6s ease}
+.bar-score{font-size:12px;font-weight:600;color:#1e3a5f;width:32px;text-align:right}
+.toe-avgs{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid #f1f5f9}
+.toe-avg-item{text-align:center}
+.toe-avg-label{font-size:11px;color:#64748b;margin-bottom:2px}
+.toe-avg-val{font-size:20px;font-weight:700}
+.rag-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #f1f5f9}
+.rag-row:last-child{border-bottom:none}
+.rag-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.rag-green{background:#22c55e}
+.rag-amber{background:#f59e0b}
+.rag-red{background:#ef4444}
+.rag-name{font-size:13px;font-weight:600;color:#1e3a5f;width:100px;flex-shrink:0}
+.rag-note{font-size:12px;color:#64748b;flex:1}
+.rag-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;flex-shrink:0}
+.tag-green{background:#dcfce7;color:#15803d}
+.tag-amber{background:#fef3c7;color:#b45309}
+.tag-red{background:#fee2e2;color:#b91c1c}
+.milestone-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid #f1f5f9}
+.milestone-item:last-child{border-bottom:none}
+.ms-icon{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;font-weight:700}
+.ms-done{background:#dcfce7;color:#15803d}
+.ms-active{background:#dbeafe;color:#1d4ed8}
+.ms-future{background:#f8fafc;color:#94a3b8}
+.ms-content{flex:1}
+.ms-title{font-size:13px;font-weight:600;color:#1e3a5f}
+.ms-sub{font-size:12px;color:#64748b;margin-top:2px}
+.ms-gate{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;margin-top:5px;display:inline-block}
+.gate-pass{background:#dcfce7;color:#15803d}
+.gate-active{background:#dbeafe;color:#1d4ed8}
+.gate-pending{background:#f1f5f9;color:#64748b}
+.risk-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.risk-card{border-radius:8px;padding:10px 12px;border:1px solid}
+.risk-high{background:#fee2e2;border-color:#fca5a5}
+.risk-med{background:#fef9c3;border-color:#fde047}
+.risk-low{background:#dcfce7;border-color:#86efac}
+.risk-title{font-size:12px;font-weight:700;margin-bottom:3px}
+.risk-high .risk-title{color:#991b1b}
+.risk-med .risk-title{color:#854d0e}
+.risk-low .risk-title{color:#166534}
+.risk-body{font-size:11px;color:#6b7280;line-height:1.4}
+.talent-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f1f5f9}
+.talent-row:last-child{border-bottom:none}
+.talent-role{font-size:12px;font-weight:500;color:#1e3a5f;width:150px;flex-shrink:0}
+.talent-bars{flex:1;display:flex;flex-direction:column;gap:4px}
+.talent-bar-row{display:flex;align-items:center;gap:6px}
+.talent-bar-label{font-size:10px;color:#94a3b8;width:80px;flex-shrink:0}
+.talent-track{flex:1;height:6px;background:#f1f5f9;border-radius:3px;position:relative;overflow:hidden}
+.talent-current{height:100%;background:#1d4ed8;border-radius:3px;position:absolute;top:0;left:0}
+.talent-gap-fill{height:100%;background:#f97316;position:absolute;top:0;opacity:.7}
+.legend-row{display:flex;gap:16px;margin-bottom:10px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#64748b}
+.legend-dot{width:10px;height:6px;border-radius:3px}
+.section-divider{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;margin:20px 0 12px;padding-bottom:6px;border-bottom:1px solid #e2e8f0}
+.footer{text-align:center;font-size:11px;color:#94a3b8;margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0}
+</style>
+</head>
+<body>
+
+<h2 class="sr-only">Andile Solutions Treasury Digital Transformation Executive Dashboard — interactive display of 4IR Barometer scores, readiness gaps, transformation milestones, risk exposure and talent capability mapping for GET 816 Individual Assignment</h2>
+
+<div class="db">
+
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>Treasury Digital Transformation Dashboard</h1>
+    <p>Andile Solutions — SA Banking Treasury Practice &nbsp;|&nbsp; GET 816: Digital Leadership &amp; Future of Work &nbsp;|&nbsp; Mike Mnisi, GIBS MBA 2026</p>
+  </div>
+  <span class="badge">&#x25CF; Live — June 2026</span>
+</div>
+
+<div class="metrics">
+  <div class="mc"><div class="mc-label">4IR Barometer score</div><div class="mc-val">2.8<span style="font-size:15px;color:#94a3b8">/5</span></div><div class="mc-sub">Developing readiness</div></div>
+  <div class="mc"><div class="mc-label">Transformation phase</div><div class="mc-val" style="color:#1d4ed8">1</div><div class="mc-sub">Foundation · Months 1–6</div></div>
+  <div class="mc"><div class="mc-label">Critical risks</div><div class="mc-val" style="color:#dc2626">2</div><div class="mc-sub">Protection + Privacy</div></div>
+  <div class="mc"><div class="mc-label">Priority gaps</div><div class="mc-val" style="color:#d97706">4</div><div class="mc-sub">Require remediation</div></div>
+  <div class="mc"><div class="mc-label">Efficiency gain (target)</div><div class="mc-val" style="color:#15803d">32<span style="font-size:15px">%</span></div><div class="mc-sub">Reconciliation hours saved</div></div>
+</div>
+
+<div class="section-divider">4IR Barometer — Technology · Organisation · Environment</div>
+
+<div class="panel">
+  <div class="ph">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    4IR Barometer Diagnostic (Tornatzky &amp; Fleischer, 1990)
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTOE('all',this)">All dimensions</button>
+    <button class="tab" onclick="showTOE('technology',this)">Technology</button>
+    <button class="tab" onclick="showTOE('organisation',this)">Organisation</button>
+    <button class="tab" onclick="showTOE('environment',this)">Environment</button>
+  </div>
+  <div id="toe-bars"></div>
+  <div class="toe-avgs">
+    <div class="toe-avg-item"><div class="toe-avg-label">Technology avg</div><div class="toe-avg-val" style="color:#1d4ed8">2.6 / 5</div></div>
+    <div class="toe-avg-item"><div class="toe-avg-label">Organisation avg</div><div class="toe-avg-val" style="color:#15803d">2.8 / 5</div></div>
+    <div class="toe-avg-item"><div class="toe-avg-label">Environment avg</div><div class="toe-avg-val" style="color:#b45309">3.0 / 5</div></div>
+    <div class="toe-avg-item"><div class="toe-avg-label">Overall barometer</div><div class="toe-avg-val" style="color:#1e3a5f">2.8 / 5</div></div>
+  </div>
+</div>
+
+<div class="section-divider">Priority capability gaps — current vs. required</div>
+
+<div class="panel">
+  <div class="ph">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+    Readiness gap analysis — prerequisite for AI deployment
+  </div>
+  <div style="display:flex;gap:16px;margin-bottom:10px;flex-wrap:wrap">
+    <span class="legend-item"><span class="legend-dot" style="background:#1d4ed8"></span>Current (4IR Barometer score)</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#f97316"></span>Required for AI deployment</span>
+  </div>
+  <div style="position:relative;width:100%;height:240px">
+    <canvas id="gapChart" role="img" aria-label="Grouped bar chart showing current capability vs required capability for four priority gaps. Data governance: current 2, required 5. Digital talent: current 2, required 5. Infrastructure resilience: current 2, required 4. Innovation culture: current 2, required 4.">Gap data: data governance 2/5, digital talent 2/5, infrastructure resilience 2/4, innovation culture 2/4.</canvas>
+  </div>
+</div>
+
+<div class="section-divider">Transformation pathway — 12–18 month roadmap</div>
+
+<div class="panels">
+  <div class="panel">
+    <div class="ph">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Transformation milestones &amp; decision gates
+    </div>
+    <div id="milestones-list"></div>
+  </div>
+
+  <div class="panel">
+    <div class="ph">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Risk exposure matrix
+    </div>
+    <div class="risk-grid" id="risk-grid"></div>
+  </div>
+</div>
+
+<div class="section-divider">Talent capability mapping &amp; DT Workmat RAG summary</div>
+
+<div class="panels">
+  <div class="panel">
+    <div class="ph">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Talent capability — current vs. required
+    </div>
+    <div class="legend-row">
+      <span class="legend-item"><span class="legend-dot" style="background:#1d4ed8"></span>Current capability</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#f97316"></span>Gap to required</span>
+    </div>
+    <div id="talent-list"></div>
+  </div>
+
+  <div class="panel">
+    <div class="ph">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      DT Workmat RAG summary (Pigni, 2024)
+    </div>
+    <div id="rag-list"></div>
+  </div>
+</div>
+
+<div class="footer">
+  <p>Andile Solutions Treasury Digital Transformation Strategy Playbook &nbsp;|&nbsp; GET 816: Digital Leadership and the Future of Work</p>
+  <p style="margin-top:4px">Mike Mnisi · GIBS MBA 2026 · Individual Assignment · Submitted 31 July 2026</p>
+  <p style="margin-top:4px">AI tool: Claude (Anthropic, claude-sonnet-4-6) · React/HTML dashboard · Data sourced from 4IR Barometer diagnostic (Appendix A)</p>
+</div>
+
+</div>
+
+<script>
+const toeData=[
+  {dim:"technology",label:"Core banking / TMS infrastructure",score:3},
+  {dim:"technology",label:"Cloud adoption & API readiness",score:3},
+  {dim:"technology",label:"AI & analytics tooling",score:2},
+  {dim:"technology",label:"Cybersecurity architecture",score:3},
+  {dim:"technology",label:"Data quality & governance",score:2},
+  {dim:"organisation",label:"Leadership digital literacy",score:3},
+  {dim:"organisation",label:"Digital talent & skills base",score:2},
+  {dim:"organisation",label:"Change management capacity",score:3},
+  {dim:"organisation",label:"Innovation culture",score:2},
+  {dim:"organisation",label:"Governance & oversight maturity",score:4},
+  {dim:"environment",label:"Regulatory environment (SARB/FSCA)",score:4},
+  {dim:"environment",label:"Competitive pressure from fintechs",score:4},
+  {dim:"environment",label:"Ecosystem & vendor maturity",score:3},
+  {dim:"environment",label:"Infrastructure (power/connectivity)",score:2},
+  {dim:"environment",label:"Talent market availability",score:2},
+];
+const dimColors={technology:"#1d4ed8",organisation:"#15803d",environment:"#b45309"};
+
+function showTOE(filter,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const rows=filter==='all'?toeData:toeData.filter(d=>d.dim===filter);
+  document.getElementById('toe-bars').innerHTML=rows.map(d=>`
+    <div class="bar-row">
+      <div class="bar-label">${d.label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${d.score/5*100}%;background:${dimColors[d.dim]}"></div></div>
+      <div class="bar-score">${d.score}/5</div>
+    </div>`).join('');
+}
+showTOE('all',null);
+
+const milestones=[
+  {phase:1,title:"M1 — 4IR Barometer diagnostic",sub:"TOE scores baselined across all client engagements",status:"active",gate:"Decision Gate 1 — data quality ≥80%"},
+  {phase:1,title:"M2 — Data governance framework",sub:"Stewardship roles assigned; ISO 20022 gap assessment complete",status:"active",gate:"Phase 1 prerequisite"},
+  {phase:2,title:"M3 — RPA & AI sandbox",sub:"Reconciliation automation; cash-flow forecasting model validated",status:"future",gate:"Decision Gate 2 — model risk review"},
+  {phase:2,title:"M4 — Capability development Tier 1 & 2",sub:"Digital literacy and ISO 20022 programmes completed",status:"future",gate:"Phase 2 prerequisite"},
+  {phase:3,title:"M5 — AI forecasting in production",sub:"GenAI board reporting toolchain deployed and validated",status:"future",gate:"Decision Gate 3 — strategic review"},
+  {phase:3,title:"M6 — Executive dashboard live",sub:"ALCO real-time visibility; ESG treasury reporting piloted",status:"future",gate:"Phase 3 milestone"},
+];
+document.getElementById('milestones-list').innerHTML=milestones.map(m=>{
+  const ic_class=m.status==='done'?'ms-done':m.status==='active'?'ms-active':'ms-future';
+  const gate_class=m.status==='done'?'gate-pass':m.status==='active'?'gate-active':'gate-pending';
+  const icon=m.status==='done'?'✓':m.status==='active'?'▶':'○';
+  return `<div class="milestone-item">
+    <div class="ms-icon ${ic_class}">${icon}</div>
+    <div class="ms-content">
+      <div class="ms-title">Phase ${m.phase}: ${m.title}</div>
+      <div class="ms-sub">${m.sub}</div>
+      <span class="ms-gate ${gate_class}">${m.gate}</span>
+    </div>
+  </div>`;
+}).join('');
+
+const risks=[
+  {level:"high",title:"Protection — RTGS access",body:"AI agents with payment system access; prompt injection attack surface"},
+  {level:"high",title:"Privacy — POPIA compliance",body:"Cross-system data flows without explicit consent mapping"},
+  {level:"med",title:"Model drift risk",body:"AI forecasting accuracy degrades in market stress events"},
+  {level:"med",title:"Talent scarcity",body:"SA digital skills shortage constrains Phase 2/3 execution pace"},
+  {level:"med",title:"Load-shedding disruption",body:"Cloud inference reliability during grid instability"},
+  {level:"low",title:"Vendor dependency",body:"AI-native TMS vendors may embed capability and bypass Andile"},
+];
+document.getElementById('risk-grid').innerHTML=risks.map(r=>`
+  <div class="risk-card risk-${r.level}">
+    <div class="risk-title">${r.title}</div>
+    <div class="risk-body">${r.body}</div>
+  </div>`).join('');
+
+const talent=[
+  {role:"Senior treasury analyst",skills:[
+    {label:"TMS / SARB",current:85,required:90},
+    {label:"Data governance",current:25,required:80},
+    {label:"AI model validation",current:15,required:65},
+    {label:"Prompt engineering",current:10,required:55},
+  ]},
+  {role:"Implementation lead",skills:[
+    {label:"Project delivery",current:90,required:90},
+    {label:"ISO 20022",current:45,required:85},
+    {label:"AI governance",current:20,required:70},
+    {label:"Change management",current:60,required:80},
+  ]},
+  {role:"Data / BI analyst",skills:[
+    {label:"Data quality",current:40,required:90},
+    {label:"MDM frameworks",current:25,required:80},
+    {label:"AI tooling",current:30,required:75},
+    {label:"ESG reporting",current:15,required:60},
+  ]},
+];
+document.getElementById('talent-list').innerHTML=talent.map(t=>`
+  <div class="talent-row">
+    <div class="talent-role">${t.role}</div>
+    <div class="talent-bars">${t.skills.map(s=>`
+      <div class="talent-bar-row">
+        <div class="talent-bar-label">${s.label}</div>
+        <div class="talent-track">
+          <div class="talent-current" style="width:${s.current}%"></div>
+          ${s.current<s.required?`<div class="talent-gap-fill" style="left:${s.current}%;width:${s.required-s.current}%"></div>`:''}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`).join('');
+
+const ragData=[
+  {block:"Purpose",status:"green",note:"Strategic intent coherent; SAMOS + Basel IV validate the problem definition"},
+  {block:"Product",status:"green",note:"AI-augmented TMS, model governance retainer and 4IR diagnostic all aligned"},
+  {block:"Performance",status:"green",note:"32% efficiency gain target; IP-protected frameworks; ESG retainer market"},
+  {block:"Process",status:"amber",note:"AI exception protocols must be contractual deliverables, not advisory"},
+  {block:"Partner",status:"amber",note:"Data science & AI governance expertise absent from partner bench"},
+  {block:"People",status:"amber",note:"3-tier capability programme must run parallel to technical deployment"},
+  {block:"Platform",status:"amber",note:"Siloed data stores incompatible with AI deployment reliability"},
+  {block:"Project",status:"amber",note:"Shift to outcome-based pricing required by Phase 3"},
+  {block:"Planet",status:"amber",note:"Workforce transition and AI energy cost need explicit protocols"},
+  {block:"Protection",status:"red",note:"RTGS connectivity — ISO/IEC 42001 + penetration testing non-negotiable"},
+  {block:"Privacy",status:"red",note:"POPIA data flow map and zero-retention agreements before Phase 2"},
+];
+document.getElementById('rag-list').innerHTML=ragData.map(r=>`
+  <div class="rag-row">
+    <div class="rag-dot rag-${r.status}"></div>
+    <div class="rag-name">${r.block}</div>
+    <div class="rag-note">${r.note}</div>
+    <span class="rag-tag tag-${r.status}">${r.status==='green'?'✓ Supports':r.status==='amber'?'⚠ Conditional':'✗ Critical risk'}</span>
+  </div>`).join('');
+
+new Chart(document.getElementById('gapChart'),{
+  type:'bar',
+  data:{
+    labels:['Data governance','Digital talent','Infrastructure resilience','Innovation culture'],
+    datasets:[
+      {label:'Current (4IR Barometer)',data:[2,2,2,2],backgroundColor:'#1d4ed8',borderRadius:4},
+      {label:'Required for AI deployment',data:[5,5,4,4],backgroundColor:'#f97316',borderRadius:4},
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{font:{size:12},autoSkip:false},grid:{display:false}},
+      y:{min:0,max:5,ticks:{stepSize:1,font:{size:11}},grid:{color:'rgba(0,0,0,0.06)'}}
+    }
+  }
+});
+</script>
+</body>
+</html>
